@@ -103,3 +103,27 @@ def test_photos_can_be_named_from_the_command_line(trained, capsys):
     # One bad file does not stop the others
     assert main(["missing.jpg", photo, "--model", str(data / "model")]) == 1
     assert "cannot be opened" in (out := capsys.readouterr().out) and "1.png: Mite" in out
+
+
+def open_page(monkeypatch, model):
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("PEST_MODEL", str(model))
+    return AppTest.from_file("app.py", default_timeout=60).run()
+
+
+def test_the_page_names_the_pest(trained, monkeypatch):
+    data, _ = trained
+    page = open_page(monkeypatch, data / "model")
+    assert not page.exception
+    photo = data / "test" / "Aphid" / "2.png"
+    page.file_uploader[0].upload(photo.name, photo.read_bytes(), "image/png").run()
+    assert "Aphid" in page.success[0].value
+
+
+def test_the_page_says_when_there_is_no_model(tmp_path, monkeypatch):
+    import streamlit as st
+
+    st.cache_resource.clear()
+    page = open_page(monkeypatch, tmp_path)
+    assert "Train one first" in page.error[0].value

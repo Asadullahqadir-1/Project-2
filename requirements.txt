@@ -1,5 +1,5 @@
 numpy
 pillow
 pytest
-streamlit
+streamlit>=1.69
 tensorflow
