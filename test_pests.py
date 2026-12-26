@@ -50,3 +50,44 @@ def test_a_photo_that_a_phone_saved_sideways_is_turned(tmp_path):
     photo.save(tmp_path / "phone.jpg", exif=exif)
     pixels = pests.prepare(tmp_path / "phone.jpg")
     assert pixels[5].mean() > 240 and pixels[-5].mean() < 15
+
+
+@pytest.fixture(scope="session")
+def trained(tmp_path_factory):
+    from train import train
+
+    data = tmp_path_factory.mktemp("photos")
+    draw(data / "train", 40)
+    draw(data / "val", 8)
+    draw(data / "test", 10)
+    text = train(data, data / "model", epochs=8)
+    return data, text
+
+
+def test_it_learns_to_tell_the_pests_apart(trained):
+    data, text = trained
+    print(text)
+    assert "Correct: 100.0% of 30 test photos" in text
+    assert "would give 33.3%" in text
+
+    model, names = pests.load(data / "model")
+    best, *others = pests.guess(model, names, data / "test" / "Beetle" / "0.png")
+    assert best[0] == "Beetle"
+    assert best[1] > others[0][1]
+
+
+def test_missing_photos_or_model_are_explained(tmp_path):
+    from train import train
+
+    with pytest.raises(FileNotFoundError, match="train is missing"):
+        train(tmp_path, tmp_path)
+    with pytest.raises(FileNotFoundError, match="Train one first"):
+        pests.load(tmp_path)
+
+
+def test_the_report_starts_with_the_worst_pest():
+    from train import report
+
+    text = report(np.array([0, 0, 1, 1]), np.array([0, 0, 0, 1]), ["Aphid", "Mite"])
+    assert text.splitlines()[:2] == ["   1 of   2  Mite", "   2 of   2  Aphid"]
+    assert "Correct: 75.0%" in text
