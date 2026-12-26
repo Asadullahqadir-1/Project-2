@@ -91,3 +91,15 @@ def test_the_report_starts_with_the_worst_pest():
     text = report(np.array([0, 0, 1, 1]), np.array([0, 0, 0, 1]), ["Aphid", "Mite"])
     assert text.splitlines()[:2] == ["   1 of   2  Mite", "   2 of   2  Aphid"]
     assert "Correct: 75.0%" in text
+
+
+def test_photos_can_be_named_from_the_command_line(trained, capsys):
+    from predict import main
+
+    data, _ = trained
+    photo = str(data / "test" / "Mite" / "1.png")
+    assert main([photo, "--model", str(data / "model")]) == 0
+    assert "1.png: Mite" in capsys.readouterr().out
+    # One bad file does not stop the others
+    assert main(["missing.jpg", photo, "--model", str(data / "model")]) == 1
+    assert "cannot be opened" in (out := capsys.readouterr().out) and "1.png: Mite" in out
