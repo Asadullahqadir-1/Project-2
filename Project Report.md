@@ -9,28 +9,27 @@ Agricultural productivity is significantly affected by pests, leading to reduced
 • To assist farmers and agricultural professionals in timely pest control measures.
 4. Methodology:
 Data Collection:
-• Collected pest images or environmental datasets from open-source platforms (e.g., Kaggle, PlantVillage, or local field surveys).
-• Labeled datasets included various pest types such as aphids, beetles, caterpillars, etc.
+• 6,443 photos from the training part of the Jute Pest dataset (UCI Machine Learning Repository).
+• 17 pests, such as aphids, beetles, caterpillars and mites.
 Data Preprocessing:
 • Images resized and normalized.
-• Environmental data cleaned and features scaled.
-• Dataset split into training (70%), validation (15%), and test sets (15%).
+• The notebook used 80% of the photos for training and 20% for testing.
 Model Design:
-• Architecture: Multi-layer perceptron (MLP) or Convolutional Neural Network (CNN) if using image data.
-• Input Layer: Number of neurons equal to the number of input features (pixels or environmental parameters).
-• Hidden Layers: 2–3 layers with ReLU activation.
+• Architecture: a Convolutional Neural Network (CNN) with two convolution layers.
+• Input: colour photos of 64 x 64 pixels.
+• One hidden layer of 128 neurons with ReLU activation.
 • Output Layer: Softmax activation for multi-class classification.
 Training and Testing:
 • Used cross-entropy loss and Adam optimizer.
-• Trained over multiple epochs with batch normalization and dropout to prevent overfitting.
-• Evaluated using accuracy, precision, recall, and F1-score.
+• Trained for 10 epochs, with dropout against overfitting.
+• Evaluated using accuracy and a confusion matrix.
 5. Tools and Technologies Used:
 • Programming Language: Python
 • Libraries: TensorFlow, Keras, OpenCV (for image preprocessing), Pandas, NumPy
 • Jupyter Notebook or Google Colab for development
 6. Results:
-• The trained ANN achieved X% accuracy on the test dataset (replace X with actual value).
-• Confusion matrix showed strong performance in identifying key pest categories.
+• The convolutional network named 54% of the test photos correctly (17 pests). Logistic regression reached 21%.
+• The confusion matrices are in ANN_Final_Project.ipynb.
 • The model responded with an inference time of under 1 second per image.
 7. Discussion:
 • ANN models demonstrated effectiveness in classifying pests from input data.
